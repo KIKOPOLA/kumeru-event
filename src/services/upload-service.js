@@ -27,7 +27,13 @@ export function validatePoster(file) {
   return file;
 }
 
+export function toPosterDataUrl(bytes, extension) {
+  return `data:${MIME_BY_EXTENSION[extension]};base64,${bytes.toString("base64")}`;
+}
+
 // Returns the public path of the saved poster, or null when no file was sent.
+// On serverless (Vercel) where the local filesystem is ephemeral/read-only,
+// persist the validated image as a data URL in PostgreSQL instead.
 export async function savePoster(file) {
   if (!validatePoster(file)) return null;
   const bytes = Buffer.from(await file.arrayBuffer());
@@ -35,10 +41,20 @@ export async function savePoster(file) {
   if (!extension) {
     throw new ServiceError("Poster harus berupa gambar JPG, PNG, atau WebP.", { fieldErrors: { poster: "Poster harus berupa gambar JPG, PNG, atau WebP." } });
   }
+  if (process.env.VERCEL) {
+    return toPosterDataUrl(bytes, extension);
+  }
   const fileName = `${randomUUID()}.${extension}`;
-  await mkdir(UPLOAD_DIR, { recursive: true });
-  await writeFile(path.join(UPLOAD_DIR, fileName), bytes);
-  return `${MEDIA_PREFIX}${fileName}`;
+  try {
+    await mkdir(UPLOAD_DIR, { recursive: true });
+    await writeFile(path.join(UPLOAD_DIR, fileName), bytes);
+    return `${MEDIA_PREFIX}${fileName}`;
+  } catch (error) {
+    if (error?.code === "EROFS" || error?.code === "EACCES" || error?.code === "EPERM") {
+      return toPosterDataUrl(bytes, extension);
+    }
+    throw error;
+  }
 }
 
 // Only uploaded files are deleted; seeded posters in public/ stay untouched.

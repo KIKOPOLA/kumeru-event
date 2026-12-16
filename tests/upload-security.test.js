@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectImageType, validatePoster } from "@/services/upload-service";
+import { detectImageType, toPosterDataUrl, validatePoster } from "@/services/upload-service";
 
 describe("Poster Upload Security", () => {
   it("detects authentic JPEG, PNG, and WebP magic bytes and rejects spoofed files", () => {
@@ -22,5 +22,11 @@ describe("Poster Upload Security", () => {
 
     const empty = { size: 0 };
     expect(validatePoster(empty)).toBeNull();
+  });
+
+  it("encodes validated image bytes into a safe data URL for serverless storage", () => {
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const url = toPosterDataUrl(png, "png");
+    expect(url).toBe(`data:image/png;base64,${png.toString("base64")}`);
   });
 });

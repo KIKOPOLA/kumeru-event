@@ -40,7 +40,7 @@ export function AdminEventRow({ event }) {
             alt=""
             width={40}
             height={48}
-            unoptimized={event.poster?.startsWith("/media/")}
+            unoptimized={event.poster?.startsWith("/media/") || event.poster?.startsWith("data:")}
             className="h-12 w-10 shrink-0 rounded-md border border-[#d5dbe5] bg-[#120b20] object-cover"
           />
           <div className="min-w-0">

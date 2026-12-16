@@ -80,7 +80,7 @@ async function EventDetailContent({ paramsPromise }) {
               loading="eager"
               fetchPriority="high"
               sizes="(max-width: 1024px) 100vw, 42vw"
-              unoptimized={event.poster?.startsWith("/media/")}
+              unoptimized={event.poster?.startsWith("/media/") || event.poster?.startsWith("data:")}
               className="object-cover"
             />
           </div>

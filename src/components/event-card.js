@@ -24,7 +24,7 @@ export function EventCard({ event, eager = false }) {
             fill
             loading={eager ? "eager" : "lazy"}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            unoptimized={event.poster?.startsWith("/media/")}
+            unoptimized={event.poster?.startsWith("/media/") || event.poster?.startsWith("data:")}
             className="object-cover transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
           />
           <div className="absolute left-3 top-3 flex flex-col items-center rounded-lg border border-[#d5dbe5] bg-white px-2.5 py-1.5 text-center leading-none">

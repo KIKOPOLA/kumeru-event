@@ -145,9 +145,13 @@ describe("Validation & Security Schemas", () => {
   });
 
   it("formats admin WhatsApp URLs cleanly from local or international numbers", () => {
-    expect(buildWhatsAppUrl("0812-3456-7890")).toMatch(
-      /^https:\/\/wa\.me\/6281234567890\?text=/
-    );
+    const localUrl = buildWhatsAppUrl("0812-3456-7890");
+    expect(localUrl).toMatch(/^https:\/\/wa\.me\/6281234567890\?text=/);
+    const decoded = decodeURIComponent(localUrl.split("?text=")[1]);
+    expect(decoded).toContain("Halo Admin KUMERU!");
+    expect(decoded).toContain("📌 *Nama Event:*");
+    expect(decoded).toContain("📍 *Lokasi Event:*");
+
     expect(buildWhatsAppUrl("+62 813 9999 0000")).toMatch(
       /^https:\/\/wa\.me\/6281399990000\?text=/
     );

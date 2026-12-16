@@ -50,21 +50,66 @@ export const prisma = new Proxy(
   }
 );
 
+const UNAVAILABLE_CODES = new Set([
+  "ECONNREFUSED",
+  "ENOTFOUND",
+  "ETIMEDOUT",
+  "ECONNRESET",
+  "ECONNABORTED",
+  "EPIPE",
+  "EAI_AGAIN",
+  "ENETUNREACH",
+  "EHOSTUNREACH",
+  "P1000",
+  "P1001",
+  "P1002",
+  "P1003",
+  "P1008",
+  "P1011",
+  "P1017",
+  "P2021",
+  "P2022",
+  "P2024",
+  "08001",
+  "08006",
+  "28000",
+  "28P01",
+  "3D000",
+  "42P01",
+  "53300",
+  "57P01",
+  "57P03",
+]);
+
+const UNAVAILABLE_ADAPTER_KINDS = new Set([
+  "DatabaseNotReachable",
+  "ConnectionClosed",
+  "SocketTimeout",
+  "TlsConnectionError",
+  "DatabaseDoesNotExist",
+  "DatabaseAccessDenied",
+  "AuthenticationFailed",
+  "TableDoesNotExist",
+  "TooManyConnections",
+]);
+
 export function isDatabaseUnavailable(error) {
   if (!error) return false;
-  const code = error.code ?? error?.cause?.code;
-  const msg = String(error.message ?? "");
+  const code = error.code ?? error?.cause?.code ?? error?.cause?.originalCode;
+  const kind = error?.cause?.kind;
+  if (UNAVAILABLE_CODES.has(code) || UNAVAILABLE_ADAPTER_KINDS.has(kind)) return true;
+
+  const msg = `${error.message ?? ""} ${error?.cause?.message ?? ""} ${error?.cause?.originalMessage ?? ""}`.toLowerCase();
   return (
-    code === "ECONNREFUSED" ||
-    code === "ENOTFOUND" ||
-    code === "P1000" ||
-    code === "P1001" ||
-    code === "P1003" ||
-    code === "28P01" ||
-    code === "3D000" ||
-    msg.includes("DATABASE_URL") ||
-    msg.includes("ECONNREFUSED") ||
+    msg.includes("database_url") ||
+    msg.includes("econnrefused") ||
+    msg.includes("etimedout") ||
+    msg.includes("enotfound") ||
     msg.includes("password authentication failed") ||
-    msg.includes("does not exist")
+    msg.includes("does not exist") ||
+    msg.includes("can't reach database server") ||
+    msg.includes("connection terminated") ||
+    msg.includes("ssl connection") ||
+    msg.includes("self-signed certificate")
   );
 }
